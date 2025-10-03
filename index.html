@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Elite Wrapz — Staff Code Checker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: system-ui, sans-serif; background:#0a0e12; color:#e9f2f6; margin:0; padding:20px; }
+  h1 { color:#01fabf; font-size:clamp(22px,6vw,30px); margin-bottom:20px; }
+  .input-group { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:15px; }
+  input { flex:1; padding:14px; font-size:18px; border-radius:8px; border:1px solid #444; }
+  button { flex:1; padding:14px; font-size:18px; font-weight:700; border-radius:8px; border:none; cursor:pointer; }
+  #checkBtn { background:#01fabf; color:#002d23; }
+  #claimBtn { background:#f54242; color:#fff; display:none; }
+  pre { background:#141c26; color:#0f0; padding:12px; border-radius:8px; white-space:pre-wrap; font-size:16px; }
+</style>
+</head>
+<body>
+  <h1>Elite Wrapz — Staff Code Checker</h1>
+
+  <div class="input-group">
+    <input type="text" id="codeInput" placeholder="Enter code (e.g. 5-ABC123)">
+    <button id="checkBtn">Check</button>
+    <button id="claimBtn">Mark as Claimed</button>
+  </div>
+
+  <pre id="output">Result will appear here...</pre>
+
+<script>
+const apiUrl = "https://script.google.com/macros/s/AKfycbxra6MQZ9f1teORQEq_pWOFcG2Bj1-6Q6OmyVoh6kyTtzoVxycxDOiR7uhNrKDjDmr0/exec";
+
+let lastCode = null;
+
+document.getElementById("checkBtn").onclick = async () => {
+  const code = document.getElementById("codeInput").value.trim();
+  if (!code) return alert("Enter a code!");
+  try {
+    const res = await fetch(apiUrl + "?action=check&code=" + encodeURIComponent(code));
+    const data = await res.json();
+    lastCode = code;
+
+    if (data.error) {
+      document.getElementById("output").textContent = "❌ " + data.error;
+      document.getElementById("claimBtn").style.display = "none";
+    } else {
+      document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+      if (data.status === "ASSIGNED") {
+        document.getElementById("claimBtn").style.display = "inline-block";
+      } else {
+        document.getElementById("claimBtn").style.display = "none";
+      }
+    }
+  } catch(err) {
+    document.getElementById("output").textContent = "Error: " + err;
+  }
+};
+
+document.getElementById("claimBtn").onclick = async () => {
+  if (!lastCode) return alert("No code loaded");
+  try {
+    const res = await fetch(apiUrl + "?action=claim&code=" + encodeURIComponent(lastCode));
+    const data = await res.json();
+    document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+    document.getElementById("claimBtn").style.display = "none";
+  } catch(err) {
+    document.getElementById("output").textContent = "Error: " + err;
+  }
+};
+</script>
+</body>
+</html>
